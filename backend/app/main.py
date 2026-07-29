@@ -16,15 +16,3 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-@app.get("/")
-def home():
-    return {
-        "message": "Employee Management System Backend Running"
-    }
-
-@app.get("/health")
-def health():
-    return {
-        "status": "OK"
-    }
