@@ -10,7 +10,6 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ALGORITHM: str
 
-
     MYSQL_HOST: str
     MYSQL_PORT: int
     MYSQL_USER: str
