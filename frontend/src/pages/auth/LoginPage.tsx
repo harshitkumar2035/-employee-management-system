@@ -37,8 +37,9 @@ export const LoginPage: React.FC = () => {
       await login(data);
       toast.success('Successfully logged in!');
       navigate('/dashboard');
-    } catch (err: any) {
-      toast.error(err.response?.data?.error?.message || 'Login failed. Check credentials.');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(axiosErr.response?.data?.error?.message || 'Login failed. Check credentials.');
     } finally {
       setIsLoading(false);
     }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, ShieldCheck, UserCheck, Clock } from 'lucide-react';
+import { Activity, ShieldCheck, Clock } from 'lucide-react';
 import { Card } from '@/components/common/Card';
 import { AuditLog } from '@/types';
 

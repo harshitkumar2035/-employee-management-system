@@ -2,7 +2,6 @@
 Department Business Logic Service.
 Handles department management and employee count metric calculation.
 """
-
 from typing import List
 from sqlalchemy.orm import Session
 from app.models.department import Department
@@ -10,11 +9,9 @@ from app.models.employee import Employee
 from app.schemas.department_schema import DepartmentCreate, DepartmentUpdate, DepartmentResponse
 from app.core.exceptions import ResourceNotFoundException, ConflictException
 
-
 class DepartmentService:
     @staticmethod
     def get_all_departments(db: Session) -> List[DepartmentResponse]:
-        """Fetches all departments with current employee counts."""
         departments = db.query(Department).all()
         result = []
         for dept in departments:
@@ -26,7 +23,6 @@ class DepartmentService:
 
     @staticmethod
     def create_department(db: Session, dept_in: DepartmentCreate) -> DepartmentResponse:
-        """Creates a new department with unique code and name validation."""
         existing = db.query(Department).filter(
             (Department.code == dept_in.code) | (Department.name == dept_in.name)
         ).first()
@@ -49,7 +45,6 @@ class DepartmentService:
 
     @staticmethod
     def update_department(db: Session, dept_id: int, dept_in: DepartmentUpdate) -> DepartmentResponse:
-        """Updates an existing department."""
         dept = db.query(Department).filter(Department.id == dept_id).first()
         if not dept:
             raise ResourceNotFoundException("Department", dept_id)
@@ -70,7 +65,6 @@ class DepartmentService:
 
     @staticmethod
     def delete_department(db: Session, dept_id: int):
-        """Deletes department if no active employees are assigned."""
         dept = db.query(Department).filter(Department.id == dept_id).first()
         if not dept:
             raise ResourceNotFoundException("Department", dept_id)

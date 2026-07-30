@@ -10,7 +10,6 @@ import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { Select } from '@/components/common/Select';
 import { Card } from '@/components/common/Card';
-import { UserRole } from '@/types';
 
 const registerSchema = z.object({
   first_name: z.string().min(2, 'First name required'),
@@ -42,8 +41,9 @@ export const RegisterPage: React.FC = () => {
       await registerAccount(data);
       toast.success('Account created successfully! Please sign in.');
       navigate('/login');
-    } catch (err: any) {
-      toast.error(err.response?.data?.error?.message || 'Registration failed.');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(axiosErr.response?.data?.error?.message || 'Registration failed.');
     } finally {
       setIsLoading(false);
     }

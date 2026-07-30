@@ -1,13 +1,7 @@
-"""
-Employee Pydantic Schemas.
-Handles validation for employee creation, modification, search filtering, and paginated outputs.
-"""
-
 from typing import Optional, List
 from datetime import date, datetime
 from pydantic import BaseModel, EmailStr, Field
 from app.models.employee import EmployeeStatus
-
 
 class EmployeeBase(BaseModel):
     first_name: str = Field(..., min_length=2, max_length=100)
@@ -22,10 +16,8 @@ class EmployeeBase(BaseModel):
     address: Optional[str] = None
     emergency_contact: Optional[str] = None
 
-
 class EmployeeCreate(EmployeeBase):
     employee_code: Optional[str] = None
-
 
 class EmployeeUpdate(BaseModel):
     first_name: Optional[str] = Field(None, min_length=2, max_length=100)
@@ -41,7 +33,6 @@ class EmployeeUpdate(BaseModel):
     address: Optional[str] = None
     emergency_contact: Optional[str] = None
 
-
 class EmployeeResponse(EmployeeBase):
     id: int
     employee_code: str
@@ -53,14 +44,12 @@ class EmployeeResponse(EmployeeBase):
     class Config:
         from_attributes = True
 
-
 class EmployeePaginatedResponse(BaseModel):
     items: List[EmployeeResponse]
     total: int
     page: int
     limit: int
     total_pages: int
-
 
 class BulkDeleteRequest(BaseModel):
     employee_ids: List[int] = Field(..., min_items=1)

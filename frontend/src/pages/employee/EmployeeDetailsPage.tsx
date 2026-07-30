@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User as UserIcon, Upload, Mail, Phone, Calendar, Briefcase, DollarSign, Building2, MapPin } from 'lucide-react';
+import { ArrowLeft, User as UserIcon, Upload, Mail, Phone, Calendar, DollarSign, Building2, MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { employeeService } from '@/services/employeeService';
 import { Employee } from '@/types';
@@ -16,22 +16,22 @@ export const EmployeeDetailsPage: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isUploading, setIsUploading] = useState<boolean>(false);
 
-  const fetchEmployee = async () => {
+  const fetchEmployee = useCallback(async () => {
     if (!id) return;
     setIsLoading(true);
     try {
       const data = await employeeService.getEmployeeById(Number(id));
       setEmployee(data);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load employee details');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchEmployee();
-  }, [id]);
+  }, [fetchEmployee]);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -41,7 +41,7 @@ export const EmployeeDetailsPage: React.FC = () => {
       const res = await employeeService.uploadAvatar(Number(id), file);
       toast.success('Avatar uploaded successfully');
       setEmployee((prev) => (prev ? { ...prev, avatar_url: res.avatar_url } : null));
-    } catch (error) {
+    } catch {
       toast.error('Avatar upload failed');
     } finally {
       setIsUploading(false);

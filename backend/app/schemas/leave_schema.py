@@ -1,13 +1,7 @@
-"""
-Leave Pydantic Schemas.
-Handles leave applications, approvals, rejections, and response objects.
-"""
-
 from typing import Optional
 from datetime import date, datetime
 from pydantic import BaseModel, Field
 from app.models.leave import LeaveType, LeaveStatus
-
 
 class LeaveBase(BaseModel):
     employee_id: int
@@ -16,15 +10,12 @@ class LeaveBase(BaseModel):
     end_date: date
     reason: str = Field(..., min_length=5)
 
-
 class LeaveCreate(LeaveBase):
     pass
-
 
 class LeaveStatusUpdate(BaseModel):
     status: LeaveStatus
     rejection_reason: Optional[str] = None
-
 
 class LeaveResponse(LeaveBase):
     id: int

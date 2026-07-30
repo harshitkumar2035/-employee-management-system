@@ -1,27 +1,18 @@
-"""
-Analytics & Dashboard Pydantic Schemas.
-Wraps aggregate stats, department breakdown, charts data, and activity feeds.
-"""
-
 from typing import List, Dict, Any, Optional
 from pydantic import BaseModel
 from app.schemas.employee import EmployeeResponse
-
 
 class DepartmentDistribution(BaseModel):
     name: str
     count: int
 
-
 class MonthlySalaryTrend(BaseModel):
     month: str
     amount: float
 
-
 class AttendanceBreakdown(BaseModel):
     status: str
     count: int
-
 
 class DashboardStatsResponse(BaseModel):
     employee_count: int

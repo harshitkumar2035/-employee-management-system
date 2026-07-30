@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Building2, CalendarCheck, UserX, DollarSign, Activity } from 'lucide-react';
+import { Users, Building2, CalendarCheck, UserX, DollarSign } from 'lucide-react';
 import { dashboardService } from '@/services/dashboardService';
 import { DashboardStats } from '@/types';
 import { StatCard } from '@/components/dashboard/StatCard';

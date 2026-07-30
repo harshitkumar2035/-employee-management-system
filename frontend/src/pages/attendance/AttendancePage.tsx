@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { CalendarCheck, Plus, Calendar } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Plus, Calendar } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -37,6 +37,7 @@ export const AttendancePage: React.FC = () => {
     reset,
     formState: { errors },
   } = useForm<AttFormData>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(attSchema) as any,
     defaultValues: {
       date: new Date().toISOString().split('T')[0],
@@ -44,25 +45,26 @@ export const AttendancePage: React.FC = () => {
     },
   });
 
-  const fetchAttendance = async () => {
+  const fetchAttendance = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await attendanceService.getAttendance(targetDate);
       setAttendances(data);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load attendance logs');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [targetDate]);
 
   useEffect(() => {
     employeeService.getEmployees({ limit: 100 }).then((res) => setEmployees(res.items)).catch(console.error);
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching pattern
   useEffect(() => {
     fetchAttendance();
-  }, [targetDate]);
+  }, [fetchAttendance]);
 
   const onSubmit = async (data: AttFormData) => {
     setIsSubmitting(true);
@@ -72,8 +74,9 @@ export const AttendancePage: React.FC = () => {
       setIsModalOpen(false);
       reset();
       fetchAttendance();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to mark attendance');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(axiosErr.response?.data?.error?.message || 'Failed to mark attendance');
     } finally {
       setIsSubmitting(false);
     }

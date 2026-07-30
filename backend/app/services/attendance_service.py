@@ -1,8 +1,3 @@
-"""
-Attendance Business Logic Service.
-Handles marking daily attendance, employee attendance retrieval, and bulk records.
-"""
-
 from typing import List, Optional
 from datetime import date
 from sqlalchemy.orm import Session
@@ -12,7 +7,6 @@ from app.models.employee import Employee
 from app.schemas.attendance_schema import AttendanceCreate, AttendanceResponse, BulkAttendanceCreate
 from app.core.exceptions import ResourceNotFoundException, ConflictException
 
-
 class AttendanceService:
     @staticmethod
     def mark_attendance(db: Session, att_in: AttendanceCreate) -> AttendanceResponse:
@@ -21,7 +15,6 @@ class AttendanceService:
         if not emp:
             raise ResourceNotFoundException("Employee", att_in.employee_id)
 
-        # Check existing entry for date
         existing = db.query(Attendance).filter(
             Attendance.employee_id == att_in.employee_id,
             Attendance.date == att_in.date

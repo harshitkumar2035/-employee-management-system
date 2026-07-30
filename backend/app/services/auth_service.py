@@ -2,13 +2,11 @@
 Authentication Business Logic Service.
 Handles user registration, credential verification, token creation, and profile updates.
 """
-
 from sqlalchemy.orm import Session
 from app.models.user import User, UserRole
 from app.schemas.user_schema import UserCreate, UserLogin, TokenResponse, UserResponse
 from app.core.security import hash_password, verify_password, create_access_token, create_refresh_token
 from app.core.exceptions import ConflictException, UnauthorizedException, ResourceNotFoundException
-
 
 class AuthService:
     @staticmethod

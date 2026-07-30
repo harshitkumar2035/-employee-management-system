@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Building2, Users, Edit, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,21 +40,22 @@ export const DepartmentsPage: React.FC = () => {
     resolver: zodResolver(deptSchema),
   });
 
-  const fetchDepartments = async () => {
+  const fetchDepartments = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await departmentService.getDepartments();
       setDepartments(data);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load departments');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching pattern
   useEffect(() => {
     fetchDepartments();
-  }, []);
+  }, [fetchDepartments]);
 
   const handleOpenCreateModal = () => {
     setEditingDept(null);
@@ -83,8 +84,8 @@ export const DepartmentsPage: React.FC = () => {
       }
       setIsModalOpen(false);
       fetchDepartments();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Action failed');
+    } catch (err: unknown) {
+      toast.error((err as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message || 'Action failed');
     } finally {
       setIsSubmitting(false);
     }
@@ -97,8 +98,8 @@ export const DepartmentsPage: React.FC = () => {
       toast.success('Department deleted successfully');
       setDeleteTargetId(null);
       fetchDepartments();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Deletion failed');
+    } catch (err: unknown) {
+      toast.error((err as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error?.message || 'Deletion failed');
     }
   };
 

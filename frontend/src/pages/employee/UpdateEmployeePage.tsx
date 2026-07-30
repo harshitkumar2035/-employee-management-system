@@ -7,7 +7,7 @@ import { ArrowLeft, Save, Mail, Phone, Briefcase, DollarSign, Calendar, MapPin }
 import toast from 'react-hot-toast';
 import { employeeService } from '@/services/employeeService';
 import { departmentService } from '@/services/departmentService';
-import { Department, Employee } from '@/types';
+import { Department } from '@/types';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/Input';
 import { Select } from '@/components/common/Select';
@@ -43,6 +43,7 @@ export const UpdateEmployeePage: React.FC = () => {
     reset,
     formState: { errors },
   } = useForm<UpdateEmployeeFormData>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(updateEmployeeSchema) as any,
   });
 
@@ -67,7 +68,7 @@ export const UpdateEmployeePage: React.FC = () => {
             emergency_contact: emp.emergency_contact || '',
           });
         }
-      } catch (error) {
+      } catch {
         toast.error('Failed to load employee details');
       } finally {
         setIsFetching(false);
@@ -83,8 +84,9 @@ export const UpdateEmployeePage: React.FC = () => {
       await employeeService.updateEmployee(Number(id), data);
       toast.success('Employee updated successfully!');
       navigate('/employees');
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to update employee');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(axiosErr.response?.data?.error?.message || 'Failed to update employee');
     } finally {
       setIsLoading(false);
     }

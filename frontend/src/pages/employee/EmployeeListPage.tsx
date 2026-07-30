@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Download, Search, Trash2, Filter } from 'lucide-react';
+import { Plus, Download, Search, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { employeeService } from '@/services/employeeService';
 import { departmentService } from '@/services/departmentService';
@@ -31,7 +31,7 @@ export const EmployeeListPage: React.FC = () => {
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
-  const fetchEmployees = async () => {
+  const fetchEmployees = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await employeeService.getEmployees({
@@ -43,12 +43,12 @@ export const EmployeeListPage: React.FC = () => {
       });
       setEmployees(data.items);
       setTotalPages(data.total_pages);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load employees list');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [page, search, departmentId, status]);
 
   useEffect(() => {
     departmentService.getDepartments().then(setDepartments).catch(console.error);
@@ -56,7 +56,7 @@ export const EmployeeListPage: React.FC = () => {
 
   useEffect(() => {
     fetchEmployees();
-  }, [page, search, departmentId, status]);
+  }, [fetchEmployees]);
 
   const handleToggleSelect = (id: number) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
@@ -78,7 +78,7 @@ export const EmployeeListPage: React.FC = () => {
       toast.success('Employee deleted successfully');
       setDeleteTargetId(null);
       fetchEmployees();
-    } catch (error) {
+    } catch {
       toast.error('Failed to delete employee');
     } finally {
       setIsDeleting(false);

@@ -14,10 +14,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
-  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { UserRole } from '@/types';
 
 interface SidebarProps {
   isCollapsed: boolean;

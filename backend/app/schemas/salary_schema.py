@@ -1,13 +1,7 @@
-"""
-Salary Pydantic Schemas.
-Handles monthly payroll generation, allowances, deductions, and payment tracking.
-"""
-
 from typing import Optional
 from datetime import date, datetime
 from pydantic import BaseModel, Field
 from app.models.salary import PaymentStatus
-
 
 class SalaryBase(BaseModel):
     employee_id: int
@@ -16,15 +10,12 @@ class SalaryBase(BaseModel):
     allowances: float = Field(default=0.0, ge=0)
     deductions: float = Field(default=0.0, ge=0)
 
-
 class SalaryCreate(SalaryBase):
     pass
-
 
 class SalaryStatusUpdate(BaseModel):
     payment_status: PaymentStatus
     payment_date: Optional[date] = None
-
 
 class SalaryResponse(SalaryBase):
     id: int

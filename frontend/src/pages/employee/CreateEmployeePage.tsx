@@ -39,6 +39,7 @@ export const CreateEmployeePage: React.FC = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<CreateEmployeeFormData>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(createEmployeeSchema) as any,
     defaultValues: {
       status: 'Active',
@@ -56,8 +57,9 @@ export const CreateEmployeePage: React.FC = () => {
       await employeeService.createEmployee(data);
       toast.success('Employee created successfully!');
       navigate('/employees');
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Failed to create employee');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(axiosErr.response?.data?.error?.message || 'Failed to create employee');
     } finally {
       setIsLoading(false);
     }

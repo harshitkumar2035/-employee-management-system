@@ -1,19 +1,13 @@
-"""
-Employee Management Business Logic Service.
-Handles CRUD operations, multi-column search, pagination, sorting, status toggles, and bulk actions.
-"""
-
 import math
 import uuid
 from typing import Optional, List, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, desc, asc
 
-from app.models.employee import Employee, EmployeeStatus
-from app.models.department import Department
-from app.schemas.employee import EmployeeCreate, EmployeeUpdate, EmployeePaginatedResponse, EmployeeResponse
-from app.core.exceptions import ResourceNotFoundException, ConflictException, BadRequestException
-
+from ..models.employee import Employee, EmployeeStatus
+from ..models.department import Department
+from ..schemas.employee import EmployeeCreate, EmployeeUpdate, EmployeePaginatedResponse, EmployeeResponse
+from ..core.exceptions import ResourceNotFoundException, ConflictException, BadRequestException
 
 class EmployeeService:
     @staticmethod
@@ -27,12 +21,9 @@ class EmployeeService:
         sort_by: str = "created_at",
         sort_order: str = "desc"
     ) -> Tuple[List[EmployeeResponse], int, int]:
-        """
-        Retrieves paginated employee records with optional global search, filtering, and dynamic sorting.
-        """
+       
         query = db.query(Employee)
 
-        # Global Search across multiple fields
         if search:
             search_fmt = f"%{search}%"
             query = query.filter(
@@ -46,7 +37,6 @@ class EmployeeService:
                 )
             )
 
-        # Department & Status Filters
         if department_id:
             query = query.filter(Employee.department_id == department_id)
         if status:
@@ -63,7 +53,6 @@ class EmployeeService:
         offset = (page - 1) * limit
         employees = query.offset(offset).limit(limit).all()
 
-        # Map to Response Objects with Department Names
         result = []
         for emp in employees:
             resp = EmployeeResponse.model_validate(emp)
@@ -82,12 +71,12 @@ class EmployeeService:
         if existing_email:
             raise ConflictException(f"Employee with email '{emp_in.email}' already exists.")
 
-        # Verify department exists
+      
         dept = db.query(Department).filter(Department.id == emp_in.department_id).first()
         if not dept:
             raise ResourceNotFoundException("Department", emp_in.department_id)
 
-        # Auto-generate Employee Code if not supplied
+     
         code = emp_in.employee_code
         if not code:
             code = f"EMP-{uuid.uuid4().hex[:6].upper()}"
