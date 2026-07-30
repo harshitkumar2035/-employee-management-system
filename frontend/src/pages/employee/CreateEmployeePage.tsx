@@ -39,7 +39,7 @@ export const CreateEmployeePage: React.FC = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<CreateEmployeeFormData>({
-    resolver: zodResolver(createEmployeeSchema),
+    resolver: zodResolver(createEmployeeSchema) as any,
     defaultValues: {
       status: 'Active',
       joining_date: new Date().toISOString().split('T')[0],

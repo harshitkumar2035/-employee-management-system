@@ -43,7 +43,7 @@ export const UpdateEmployeePage: React.FC = () => {
     reset,
     formState: { errors },
   } = useForm<UpdateEmployeeFormData>({
-    resolver: zodResolver(updateEmployeeSchema),
+    resolver: zodResolver(updateEmployeeSchema) as any,
   });
 
   useEffect(() => {
