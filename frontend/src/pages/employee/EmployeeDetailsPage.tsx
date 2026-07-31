@@ -29,6 +29,7 @@ export const EmployeeDetailsPage: React.FC = () => {
     }
   }, [id]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching pattern
   useEffect(() => {
     fetchEmployee();
   }, [fetchEmployee]);

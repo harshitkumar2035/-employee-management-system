@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { FileText, Plus, CheckCircle, XCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Plus, CheckCircle, XCircle } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -37,28 +37,33 @@ export const LeaveManagementPage: React.FC = () => {
     reset,
     formState: { errors },
   } = useForm<LeaveFormData>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(leaveSchema) as any,
     defaultValues: {
       leave_type: 'Annual',
     },
   });
 
-  const fetchLeaves = async () => {
+  const fetchLeaves = useCallback(async () => {
     setIsLoading(true);
     try {
       const data = await leaveService.getLeaves();
       setLeaves(data);
-    } catch (error) {
+    } catch {
       toast.error('Failed to load leave requests');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     employeeService.getEmployees({ limit: 100 }).then((res) => setEmployees(res.items)).catch(console.error);
-    fetchLeaves();
   }, []);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching pattern
+  useEffect(() => {
+    fetchLeaves();
+  }, [fetchLeaves]);
 
   const onSubmit = async (data: LeaveFormData) => {
     setIsSubmitting(true);
@@ -68,8 +73,9 @@ export const LeaveManagementPage: React.FC = () => {
       setIsModalOpen(false);
       reset();
       fetchLeaves();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Submission failed');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(axiosErr.response?.data?.error?.message || 'Submission failed');
     } finally {
       setIsSubmitting(false);
     }
@@ -80,7 +86,7 @@ export const LeaveManagementPage: React.FC = () => {
       await leaveService.updateLeaveStatus(id, status);
       toast.success(`Leave request ${status.toLowerCase()}`);
       fetchLeaves();
-    } catch (error) {
+    } catch {
       toast.error('Failed to update leave status');
     }
   };

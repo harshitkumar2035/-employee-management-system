@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { DollarSign, Plus, Download, Check } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Plus, Download, Check } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -41,6 +41,7 @@ export const SalaryPage: React.FC = () => {
     reset,
     formState: { errors },
   } = useForm<SalaryFormData>({
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(salarySchema) as any,
     defaultValues: {
       month: 'July 2026',
@@ -51,10 +52,26 @@ export const SalaryPage: React.FC = () => {
 
   const selectedEmployeeId = watch('employee_id');
 
+  const fetchSalaries = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await salaryService.getSalaries();
+      setSalaries(data);
+    } catch {
+      toast.error('Failed to load salary slips');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     employeeService.getEmployees({ limit: 100 }).then((res) => setEmployees(res.items)).catch(console.error);
-    fetchSalaries();
   }, []);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching pattern
+  useEffect(() => {
+    fetchSalaries();
+  }, [fetchSalaries]);
 
   useEffect(() => {
     if (selectedEmployeeId) {
@@ -65,18 +82,6 @@ export const SalaryPage: React.FC = () => {
     }
   }, [selectedEmployeeId, employees, setValue]);
 
-  const fetchSalaries = async () => {
-    setIsLoading(true);
-    try {
-      const data = await salaryService.getSalaries();
-      setSalaries(data);
-    } catch (error) {
-      toast.error('Failed to load salary slips');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const onSubmit = async (data: SalaryFormData) => {
     setIsSubmitting(true);
     try {
@@ -85,8 +90,9 @@ export const SalaryPage: React.FC = () => {
       setIsModalOpen(false);
       reset();
       fetchSalaries();
-    } catch (error: any) {
-      toast.error(error.response?.data?.error?.message || 'Payslip generation failed');
+    } catch (err: unknown) {
+      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
+      toast.error(axiosErr.response?.data?.error?.message || 'Payslip generation failed');
     } finally {
       setIsSubmitting(false);
     }
@@ -97,7 +103,7 @@ export const SalaryPage: React.FC = () => {
       await salaryService.updatePaymentStatus(id, 'Paid', new Date().toISOString().split('T')[0]);
       toast.success('Disbursement marked as Paid');
       fetchSalaries();
-    } catch (error) {
+    } catch {
       toast.error('Failed to update payment status');
     }
   };

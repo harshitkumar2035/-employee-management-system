@@ -54,6 +54,7 @@ export const EmployeeListPage: React.FC = () => {
     departmentService.getDepartments().then(setDepartments).catch(console.error);
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- data fetching pattern
   useEffect(() => {
     fetchEmployees();
   }, [fetchEmployees]);
@@ -93,7 +94,7 @@ export const EmployeeListPage: React.FC = () => {
       toast.success(`Successfully deleted ${selectedIds.length} employees`);
       setSelectedIds([]);
       fetchEmployees();
-    } catch (error) {
+    } catch {
       toast.error('Bulk deletion failed');
     } finally {
       setIsDeleting(false);

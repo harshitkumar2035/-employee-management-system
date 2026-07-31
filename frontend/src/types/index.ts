@@ -117,7 +117,7 @@ export interface AuditLog {
   action: string;
   resource: string;
   ip_address?: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
   timestamp: string;
 }
 
@@ -158,14 +158,14 @@ export interface DashboardStats {
 }
 
 // Generic API Response Wrapper
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success: boolean;
   message?: string;
   data?: T;
   error?: {
     code: string;
     message: string;
-    details?: any;
+    details?: unknown;
   };
 }
 
